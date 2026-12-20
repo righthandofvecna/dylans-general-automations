@@ -1,4 +1,5 @@
 import { MODULENAME, listenFilepickerChange } from "../utils.mjs";
+import { hasAttachedAmbushRegion, createAmbushRegionForToken } from "../placeables/region-behaviors/ambush.mjs";
 const { StringField } = foundry.data.fields;
 
 /**
@@ -19,6 +20,9 @@ async function TokenConfig_preparePartContext(wrapped, partId, context, options)
     dga.permissions = {
       MACRO_SCRIPT: game.user.hasPermission("MACRO_SCRIPT"),
     }
+    const isPlacedToken = token?.parent?.documentName === "Scene";
+    dga.canCreateAmbushRegion = isPlacedToken && game.user.isGM;
+    dga.hasAmbushRegion = isPlacedToken && hasAttachedAmbushRegion(token);
     context.MODULENAME = MODULENAME;
     context.dga = dga;
   }
@@ -66,6 +70,28 @@ function TokenConfig_attachPartListeners(wrapped, partId, htmlElement, options) 
         $(htmlElement).find(`[name="flags.${MODULENAME}.script"]`).closest(`fieldset`).show();
       }
     });
+
+    // Create attached Ambush Region
+    const ambushBtn = htmlElement.querySelector(`[data-action="createAmbushRegion"]`);
+    if (ambushBtn) {
+      ambushBtn.addEventListener("click", async (event) => {
+        event.preventDefault();
+        const token = this.document;
+        if (!token || hasAttachedAmbushRegion(token)) return;
+        ambushBtn.disabled = true;
+        try {
+          const region = await createAmbushRegionForToken(token, { distance: 15 });
+          if (region) {
+            ui.notifications.info(game.i18n.format("DGA.TokenConfig.AmbushRegion.Created", { name: token.name }));
+          } else {
+            ambushBtn.disabled = false;
+          }
+        } catch (err) {
+          console.error(`${MODULENAME} | Failed to create Ambush Region:`, err);
+          ambushBtn.disabled = false;
+        }
+      });
+    }
   }
 }
 

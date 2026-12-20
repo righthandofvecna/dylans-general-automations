@@ -72,7 +72,8 @@
       "oneWayJump": {},
       "slidingIce": {},
       "animationOverlay": {},
-      "returnTeleport": {}
+      "returnTeleport": {},
+      "ambush": {}
     }
   },
   "socket": true,

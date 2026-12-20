@@ -1,0 +1,15 @@
+<div class="standard-form">
+  <div class="form-group">
+    <label>{{ localize "DGA.RegionBehaviorConfig.Ambush.token.label" }}</label>
+    <div class="form-fields">
+      {{#if hasTokens}}
+        <select name="system.tokenUuid" id="system.tokenUuid" data-dtype="String">
+          {{selectOptions tokens selected=region.system.tokenUuid blank=""}}
+        </select>
+      {{else}}
+        <p class="notes">{{ localize "DGA.RegionBehaviorConfig.Ambush.noTokens" }}</p>
+      {{/if}}
+    </div>
+    <p class="hint">{{ localize "DGA.RegionBehaviorConfig.Ambush.token.hint" }}</p>
+  </div>
+</div>

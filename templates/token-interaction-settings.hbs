@@ -33,4 +33,21 @@
       <p class="hint">{{ localize "DGA.Fields.InteractionScript.hint" }}</p>
     </fieldset>
     {{/if}}
+    {{#if dga.canCreateAmbushRegion}}
+    <div class="form-group">
+      <label>{{ localize "DGA.TokenConfig.AmbushRegion.label" }}</label>
+      <div class="form-fields">
+        <button type="button" data-action="createAmbushRegion" {{#if dga.hasAmbushRegion}}disabled{{/if}}>
+          <i class="fa-solid fa-exclamation"></i> {{ localize "DGA.TokenConfig.AmbushRegion.button" }}
+        </button>
+      </div>
+      <p class="hint">
+        {{#if dga.hasAmbushRegion}}
+          {{ localize "DGA.TokenConfig.AmbushRegion.alreadyExists" }}
+        {{else}}
+          {{ localize "DGA.TokenConfig.AmbushRegion.hint" }}
+        {{/if}}
+      </p>
+    </div>
+    {{/if}}
   </div>
