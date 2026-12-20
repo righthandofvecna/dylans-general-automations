@@ -139,7 +139,7 @@ function _registerHighlightButton() {
     const idx = items.findIndex(i => ["source-code", "save"].includes(i.action));
     const entry = {
       action: "highlight",
-      title: "Highlight",
+      title: game.i18n.localize("DGA.Highlight.Title"),
       icon: '<i class="fa-solid fa-highlighter fa-fw"></i>',
       scope: "text",
       cmd: () => _highlightPrompt(menu)

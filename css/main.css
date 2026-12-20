@@ -43,3 +43,27 @@
 .dga-script-editor code-mirror:has(.cm-content:focus)::after {
   display: none;
 }
+
+/* -------------------------------------------------- */
+/*  ProseMirror Highlight Color Picker                */
+/* -------------------------------------------------- */
+
+dialog.menu-dialog.prosemirror .highlight-colors .color-swatches {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  flex-wrap: wrap;
+}
+dialog.menu-dialog.prosemirror .highlight-colors .color-swatches .color-swatch {
+  width: 28px;
+  height: 28px;
+  border: 2px solid var(--color-border-light-1, #999);
+  border-radius: 4px;
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.1s, border-color 0.1s;
+}
+dialog.menu-dialog.prosemirror .highlight-colors .color-swatches .color-swatch:hover {
+  transform: scale(1.15);
+  border-color: var(--color-border-highlight, #333);
+}
