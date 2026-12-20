@@ -100,7 +100,8 @@
             "dylans-general-automations.imageShow": "Image Show",
             "dylans-general-automations.oneWayJump": "One-Way Jump",
             "dylans-general-automations.slidingIce": "Sliding Ice",
-            "dylans-general-automations.animationOverlay": "Animation Overlay"
+            "dylans-general-automations.animationOverlay": "Animation Overlay",
+            "dylans-general-automations.returnTeleport": "Return Teleport"
         }
     },
     "MACRO": {
