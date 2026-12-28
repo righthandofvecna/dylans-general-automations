@@ -77,6 +77,13 @@
                     "label": "Frames Per Second",
                     "hint": "Playback speed of the animation (1–60 fps). All clients derive the current frame from wall-clock time, keeping them in sync without any network traffic."
                 }
+            },
+            "Ambush": {
+                "token": {
+                    "label": "Ambush Token",
+                    "hint": "The token that turns toward and approaches an opposing token when it enters this region."
+                },
+                "noTokens": "No tokens are currently on this scene."
             }
         },
         "Portrait": "Portrait",
@@ -89,6 +96,15 @@
         },
         "SessionLog": {
             "ToRecap": "To Recap"
+        },
+        "TokenConfig": {
+            "AmbushRegion": {
+                "label": "Ambush Region",
+                "button": "Create Ambush Region",
+                "hint": "Creates a plus-shaped Ambush Region attached to this token, extending 15 units in each cardinal direction (constrained by sight walls).",
+                "alreadyExists": "An Ambush Region is already attached to this token.",
+                "Created": "Created Ambush Region for {name}."
+            }
         }
     },
     "SCENE.TABS.SHEET.puzzle": "Puzzle",
@@ -100,7 +116,9 @@
             "dylans-general-automations.imageShow": "Image Show",
             "dylans-general-automations.oneWayJump": "One-Way Jump",
             "dylans-general-automations.slidingIce": "Sliding Ice",
-            "dylans-general-automations.animationOverlay": "Animation Overlay"
+            "dylans-general-automations.animationOverlay": "Animation Overlay",
+            "dylans-general-automations.returnTeleport": "Return Teleport",
+            "dylans-general-automations.ambush": "Ambush Region"
         }
     },
     "MACRO": {

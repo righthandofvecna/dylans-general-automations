@@ -74,6 +74,23 @@ export class ItemDropZone extends HTMLElement {
     return [...this.#items];
   }
 
+  /**
+   * Programmatically add an Item/Actor/RollTable document or UUID to the zone.
+   * @param {string|Document} itemOrUuid
+   */
+  async addItem(itemOrUuid) {
+    const item = typeof itemOrUuid === "string" ? await fromUuid(itemOrUuid) : itemOrUuid;
+    if (!item) return;
+    this.#items.push(item.uuid);
+    this.#renderItem(item);
+  }
+
+  /** Remove all items currently in the drop zone. */
+  clear() {
+    this.#items = [];
+    if (this.#itemsList) this.#itemsList.innerHTML = "";
+  }
+
   async #resolveItem(data) {
     let item = await (async () => {
       if (!data?.uuid && data?.data?._id) {

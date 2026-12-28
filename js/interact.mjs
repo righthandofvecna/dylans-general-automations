@@ -153,7 +153,8 @@ async function OnInteract() {
   if (facingTokens.length > 0) {
     const facingDoc = facingTokens.at(0)?.document;
     if (facingDoc?.flags?.[MODULENAME]?.dialogue) {
-      Interact();
+      const interactionSound = facingDoc?.flags?.[MODULENAME]?.interactionSound;
+      Interact(interactionSound ? { sound: interactionSound } : {});
       // set the direction of the facing token
       const oldDirection = facingDoc.object.direction;
       facingDoc.object.direction = getDirectionFromAngle((Math.atan2(canvas.grid.getCenterPoint(facingTokens.at(0).center).y - ty, canvas.grid.getCenterPoint(facingTokens.at(0).center).x - tx) * 180 / Math.PI) + 90);
@@ -169,6 +170,24 @@ async function OnInteract() {
     }
   }
 
+  // check if we are facing/adjacent to a token with a registered default interaction
+  const allFacingTokens = getFacingTokens(token);
+  if (allFacingTokens.length > 0) {
+    const tokenInteractions = Object.entries(game.modules.get(MODULENAME).api.tokenInteractions ?? {}).map(([interactionType, { eligible, callback }])=>({
+      interactionType,
+      eligible: eligible?.(token) ?? true,
+      callback
+    }));
+    tokenInteractions.sort((a, b)=>Number(b.eligible) - Number(a.eligible));
+    for (const facingToken of allFacingTokens) {
+      for (const { callback } of tokenInteractions) {
+        if (await callback(facingToken.document, token)) {
+          return;
+        }
+      }
+    }
+  }
+
   // check if we are facing/adjacent to an interactable Tile
   // TODO: prioritize the tile that is directly in front of the token
   const facingTiles = game.canvas.tiles.placeables.filter(tile=>{
@@ -180,14 +199,18 @@ async function OnInteract() {
     );
   });
   if (facingTiles.length > 0) {
-    const tileInteractions = Object.entries(game.modules.get(MODULENAME).api.tileInteractions).map(([interactionType, { eligible, callback }])=>({
+    const tileInteractions = Object.entries(game.modules.get(MODULENAME).api.tileInteractions).map(([interactionType, { eligible, callback, allowThroughWall = false }])=>({
       interactionType,
       eligible: eligible?.(token) ?? true,
+      allowThroughWall: !!allowThroughWall,
       callback
     }));
     tileInteractions.sort((a, b)=>Number(b.eligible) - Number(a.eligible));
     for (const tile of facingTiles) {
-      for (const { callback } of tileInteractions) {
+      const tileCenter = canvas.grid.getCenterPoint(tile.center);
+      const blockedByWall = !!token.object.checkCollision(tileCenter, { mode: "closest" });
+      for (const { callback, allowThroughWall } of tileInteractions) {
+        if (blockedByWall && !allowThroughWall) continue;
         if (await callback(tile.document, token)) {
           return;
         }
@@ -340,5 +363,6 @@ export function register() {
       callback: _checkForPushableTile,
     },
   }
+  MODULE.api.tokenInteractions = {};
   MODULE.api.regionInteractions = {};
 };

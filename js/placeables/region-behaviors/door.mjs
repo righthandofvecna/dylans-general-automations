@@ -1,5 +1,5 @@
-import { MODULENAME, DATNAME } from "../../utils.mjs";
-import { VolumeSettings } from "../../settings.mjs";
+import { MODULENAME } from "../../utils.mjs";
+import { getReturnTeleportData, transferTokensToScene } from "./return-teleport.mjs";
 
 // const fu = foundry.utils;
 
@@ -42,47 +42,19 @@ class DoorRegionBehaviorType extends foundry.data.regionBehaviors.RegionBehavior
     if (!destinationScene || !scene || !token) return;
     if (!game.user.isActiveGM) return;
 
-    const tokenData = {
-      ...token.toObject(),
-      x: this.destinationPosition.x,
-      y: this.destinationPosition.y,
-    };
+    const returnData = destinationScene.id !== scene.id
+      ? getReturnTeleportData(token, scene, movement, true)
+      : null;
 
-    const tokensToMove = [token];
-    const enableFollow = game.modules.get(DATNAME)?.active && game.settings.get(DATNAME, "enableFollow");
-    if (enableFollow) {
-      const getAllFollowing = game.modules.get(DATNAME)?.api?.getAllFollowing ?? function() { return []; };
-      tokensToMove.push(...getAllFollowing(token));
-    }
-    const createData = tokensToMove.map(t=>({
-      ...t.toObject(),
-      x: this.destinationPosition.x,
-      y: this.destinationPosition.y,
-    }));
-
-    const createdTokens = await destinationScene.createEmbeddedDocuments("Token", createData, { teleport: true });
-    // update following
-    if (enableFollow && tokensToMove.length > 1) {
-      const idMap = {};
-      createdTokens.forEach((t, idx)=>{
-        idMap[tokensToMove[idx].id] = t.id;
-      });
-      await destinationScene.updateEmbeddedDocuments("Token", createdTokens.map(t=>({
-        _id: t.id,
-        [`flags.${MODULENAME}.following.who`]: idMap[t?.getFlag(MODULENAME, "following")?.who] ?? null,
-      })));
-    }
-    
-    await scene.deleteEmbeddedDocuments("Token", tokensToMove.map(t=>t.id));
-
-    await new Sequence({ moduleName: MODULENAME, softFail: true })
-      .sound()
-        .file(game.modules.get(MODULENAME).defaults?.doorSound)
-        .volume(VolumeSettings.getVolume("exit"))
-        .forUsers([user.id])
-        .async()
-      .play();
-    await game.socket.emit("pullToScene", destinationScene.id, user.id, {});
+    await transferTokensToScene({
+      token,
+      sourceScene: scene,
+      destinationScene,
+      position: this.destinationPosition,
+      user,
+      playSound: true,
+      returnData,
+    });
   }
 
 }
