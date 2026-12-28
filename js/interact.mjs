@@ -229,7 +229,7 @@ async function OnInteract() {
     region,
     entry: foundryGridDirections.map(dir=>{
       const checkPoint = game.canvas.grid.getShiftedPoint({ x: tx, y: ty, elevation: token.elevation }, dir);
-      if (region.testPoint(checkPoint) && !token.object.checkCollision(checkPoint, { mode: "closest" })) {
+      if (region.testPoint(checkPoint)) {
         return checkPoint;
       }
       return undefined;
