@@ -199,18 +199,14 @@ async function OnInteract() {
     );
   });
   if (facingTiles.length > 0) {
-    const tileInteractions = Object.entries(game.modules.get(MODULENAME).api.tileInteractions).map(([interactionType, { eligible, callback, allowThroughWall = false }])=>({
+    const tileInteractions = Object.entries(game.modules.get(MODULENAME).api.tileInteractions).map(([interactionType, { eligible, callback }])=>({
       interactionType,
       eligible: eligible?.(token) ?? true,
-      allowThroughWall: !!allowThroughWall,
       callback
     }));
     tileInteractions.sort((a, b)=>Number(b.eligible) - Number(a.eligible));
     for (const tile of facingTiles) {
-      const tileCenter = canvas.grid.getCenterPoint(tile.center);
-      const blockedByWall = !!token.object.checkCollision(tileCenter, { mode: "closest" });
-      for (const { callback, allowThroughWall } of tileInteractions) {
-        if (blockedByWall && !allowThroughWall) continue;
+      for (const { callback } of tileInteractions) {
         if (await callback(tile.document, token)) {
           return;
         }
